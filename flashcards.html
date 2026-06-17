@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS Trivia Flashcards</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #f5f4f0;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 0.5rem;
+    }
+
+    .description {
+      font-size: 1rem;
+      color: #555;
+      margin-bottom: 0.75rem;
+      max-width: 480px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #534AB7;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    .card-wrapper {
+      width: 100%;
+      max-width: 480px;
+      perspective: 1000px;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      width: 100%;
+      height: 280px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease;
+      border-radius: 16px;
+      position: relative;
+    }
+
+    .card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      border-radius: 16px;
+      border: 1.5px solid #e0ddd5;
+      background: #ffffff;
+    }
+
+    .card-back {
+      background: #EEEDFE;
+      border-color: #AFA9EC;
+      transform: rotateY(180deg);
+    }
+
+    .card-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-back .card-label {
+      color: #534AB7;
+    }
+
+    .card-text {
+      font-size: 1.2rem;
+      font-weight: 500;
+      text-align: center;
+      color: #1a1a1a;
+      line-height: 1.5;
+    }
+
+    .flip-hint {
+      margin-top: 1.25rem;
+      font-size: 0.78rem;
+      color: #aaa;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .progress {
+      font-size: 0.9rem;
+      color: #777;
+    }
+
+    .next-btn {
+      background: #534AB7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .next-btn:hover {
+      background: #3C3489;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Computer Science Trivia</h1>
+    <p class="description">Test your knowledge of foundational CS concepts, algorithms, and history!</p>
+    <span class="badge" id="card-count"></span>
+  </header>
+
+  <div class="card-wrapper">
+    <div class="card" id="card" onclick="flipCard()">
+      <div class="card-face" id="front">
+        <span class="card-label">Question</span>
+        <p class="card-text" id="question-text"></p>
+        <span class="flip-hint">Click to reveal answer</span>
+      </div>
+      <div class="card-face card-back" id="back">
+        <span class="card-label">Answer</span>
+        <p class="card-text" id="answer-text"></p>
+        <span class="flip-hint">Click to flip back</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <span class="progress" id="progress"></span>
+    <button class="next-btn" onclick="nextCard()">Next card →</button>
+  </div>
+
+  <script>
+    const cards = [
+      { question: "What does CPU stand for?", answer: "Central Processing Unit" },
+      { question: "Which data structure uses LIFO order?", answer: "Stack" },
+      { question: "What is the time complexity of binary search?", answer: "O(log n)" },
+      { question: "Who is credited with inventing the World Wide Web?", answer: "Tim Berners-Lee" },
+      { question: "What does HTML stand for?", answer: "HyperText Markup Language" },
+      { question: "Which sorting algorithm has O(n log n) average complexity?", answer: "Merge Sort / Quick Sort" },
+      { question: "What does RAM stand for?", answer: "Random Access Memory" },
+      { question: "What is a 'bug' in software?", answer: "An error or flaw in a program that causes incorrect behavior" },
+      { question: "What language does the browser natively run?", answer: "JavaScript" },
+      { question: "What does API stand for?", answer: "Application Programming Interface" },
+      { question: "What is a null pointer dereference?", answer: "Accessing memory via a pointer that points to nothing (null)" },
+      { question: "What does Git store — snapshots or diffs?", answer: "Snapshots of the entire file system at each commit" },
+    ];
+
+    let currentIndex = 0;
+    let isFlipped = false;
+
+    function showCard(index) {
+      document.getElementById("question-text").textContent = cards[index].question;
+      document.getElementById("answer-text").textContent = cards[index].answer;
+      document.getElementById("progress").textContent = "Card " + (index + 1) + " of " + cards.length;
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      document.getElementById("card").classList.toggle("flipped", isFlipped);
+    }
+
+    function nextCard() {
+      let next;
+      do {
+        next = Math.floor(Math.random() * cards.length);
+      } while (next === currentIndex && cards.length > 1);
+      currentIndex = next;
+      isFlipped = false;
+      document.getElementById("card").classList.remove("flipped");
+      showCard(currentIndex);
+    }
+
+    document.getElementById("card-count").textContent = cards.length + " cards";
+    showCard(currentIndex);
+  </script>
+
+</body>
+</html>
