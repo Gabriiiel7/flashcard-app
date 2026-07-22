@@ -1,0 +1,4 @@
+[
+  "tests/test_recommender.py::test_explain_recommendation_returns_non_empty_string",
+  "tests/test_recommender.py::test_recommend_returns_songs_sorted_by_score"
+]
